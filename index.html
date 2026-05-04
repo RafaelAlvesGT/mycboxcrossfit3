@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="MyBoxCrossfit"/>
+<meta name="theme-color" content="#E24B4A"/>
+<title>MyBoxCrossfit</title>
+<link rel="manifest" href="manifest.json"/>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;600&display=swap');
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --red:#E24B4A;--red-dim:rgba(226,75,74,.12);--red-border:rgba(226,75,74,.3);
+  --blue:#185FA5;--green:#3B6D11;--amber:#854F0B;
+  --bg:#0d0d0d;--bg2:#1a1a1a;--bg3:#222;
+  --text:#f0f0f0;--muted:#888;--dim:#444;--border:rgba(255,255,255,.08);
+}
+html{height:-webkit-fill-available}
+body{min-height:100vh;min-height:-webkit-fill-available;overflow:hidden;background:var(--bg);font-family:'DM Sans',sans-serif;color:var(--text);position:fixed;width:100%;top:0;left:0}
+
+/* ── LAYOUT ── */
+.app{display:flex;flex-direction:column;height:100vh;height:100svh;width:100%;max-width:430px;margin:0 auto;background:var(--bg);position:relative;overflow:hidden}
+
+/* ── BACKGROUND ── */
+.bg-pattern{position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.15}
+.bg-pattern svg{width:100%;height:100%}
+
+/* ── VIEWS ── */
+.view{display:none;flex-direction:column;position:absolute;top:0;left:0;right:0;bottom:0;z-index:2;overflow:hidden}
+.view.active{display:flex}
+
+/* ── AUTH ── */
+.auth-wrap{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;background:var(--bg);overscroll-behavior:contain}
+.auth-hero{padding:56px 28px 24px;display:flex;flex-direction:column;align-items:center;text-align:center}
+.auth-tabs{display:flex;margin:0 24px 20px;background:rgba(255,255,255,.04);border-radius:12px;border:0.5px solid var(--border);padding:4px}
+.auth-tab{flex:1;padding:9px;border-radius:9px;text-align:center;font-size:12px;font-weight:600;color:var(--dim);cursor:pointer;border:none;background:transparent;font-family:'DM Sans',sans-serif;transition:all .2s}
+.auth-tab.active{background:var(--red-dim);color:#F09595;border:0.5px solid var(--red-border)}
+.auth-form{padding:0 24px 40px}
+.auth-screen{display:none}.auth-screen.active{display:block}
+.role-selector{display:flex;gap:8px;margin-bottom:18px}
+.role-btn{flex:1;padding:11px 8px;border-radius:12px;border:0.5px solid var(--border);background:rgba(255,255,255,.04);font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;color:var(--dim);cursor:pointer;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px;transition:all .2s}
+.role-btn .ri{font-size:20px}
+.role-btn.rc{background:var(--red-dim);border-color:var(--red-border);color:#F09595}
+.role-btn.ra{background:rgba(55,138,221,.12);border-color:rgba(55,138,221,.3);color:#85B7EB}
+.inp-group{margin-bottom:12px}
+.inp-label{font-size:10px;font-weight:600;color:var(--dim);text-transform:uppercase;letter-spacing:.6px;margin-bottom:5px;display:flex;justify-content:space-between;align-items:center}
+.inp-field{width:100%;padding:12px 14px;background:rgba(255,255,255,.06);border:0.5px solid var(--border);border-radius:12px;font-family:'DM Sans',sans-serif;font-size:13px;color:var(--text);outline:none;transition:border-color .2s}
+.inp-field:focus{border-color:var(--red-border)}
+.inp-field.ok{border-color:rgba(59,109,17,.5)}
+.inp-field.err{border-color:rgba(226,75,74,.6)}
+.inp-field::placeholder{color:#2a2a2a}
+.inp-hint{font-size:10px;color:var(--dim);margin-top:4px}
+.inp-hint.e{color:#F09595}.inp-hint.o{color:#97C459}
+.btn-main{width:100%;padding:14px;border:none;border-radius:12px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;cursor:pointer;margin-top:6px}
+.btn-red{background:var(--red);color:#fff}
+.btn-blue-m{background:var(--blue);color:#fff}
+.btn-green{background:#639922;color:#fff}
+.btn-out{background:rgba(255,255,255,.04);border:0.5px solid var(--border);color:var(--muted)}
+.error-msg{font-size:12px;color:#F09595;text-align:center;margin-top:8px;min-height:16px}
+.code-big-inp{width:100%;padding:14px;background:rgba(55,138,221,.06);border:0.5px solid rgba(55,138,221,.2);border-radius:12px;font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:6px;color:#85B7EB;text-align:center;text-transform:uppercase;outline:none}
+.step-bar{display:flex;gap:6px;margin-bottom:16px}
+.step{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.08);transition:background .3s}
+.step.done{background:var(--red)}
+.step-lbl{font-size:11px;color:var(--dim);text-align:center;margin-bottom:14px}
+.gen-code-box{background:var(--red-dim);border:0.5px solid var(--red-border);border-radius:14px;padding:16px;text-align:center;margin-bottom:14px}
+.gen-code-big{font-family:'Bebas Neue',sans-serif;font-size:44px;letter-spacing:8px;color:var(--red);margin:8px 0}
+.switch-link{text-align:center;font-size:12px;color:var(--dim);margin-top:10px;cursor:pointer}
+.switch-link span{color:var(--red);font-weight:600}
+.cb-row{display:flex;align-items:flex-start;gap:10px;margin-bottom:12px}
+.cb-row input{margin-top:3px;accent-color:var(--red);flex-shrink:0}
+.cb-row label{font-size:11px;color:var(--dim);line-height:1.5}
+
+/* ── TOPBAR ── */
+.topbar{background:rgba(18,18,18,.97);border-bottom:0.5px solid var(--border);padding:10px 16px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;backdrop-filter:blur(8px)}
+.date-chip{font-size:11px;color:var(--muted);background:rgba(255,255,255,.05);padding:4px 10px;border-radius:20px;border:0.5px solid var(--border)}
+.role-badge{font-size:9px;font-weight:700;letter-spacing:.8px;padding:3px 8px;border-radius:10px}
+.badge-coach{background:var(--red-dim);color:#F09595;border:0.5px solid var(--red-border)}
+.badge-atleta{background:rgba(55,138,221,.12);color:#85B7EB;border:0.5px solid rgba(55,138,221,.3)}
+.logout-btn{font-size:11px;color:var(--dim);background:transparent;border:none;cursor:pointer;padding:4px 8px}
+
+/* ── WEEK STRIP ── */
+.week-strip{background:rgba(18,18,18,.92);border-bottom:0.5px solid var(--border);padding:10px 14px;display:flex;gap:6px;overflow-x:auto;flex-shrink:0}
+.week-strip::-webkit-scrollbar{display:none}
+.day-pill{min-width:44px;padding:6px 4px;border-radius:12px;border:0.5px solid var(--border);background:rgba(255,255,255,.04);text-align:center;cursor:pointer;flex-shrink:0;transition:all .15s;position:relative}
+.day-pill.active{background:var(--red);border-color:var(--red)}
+.day-pill.custom-day{border-color:rgba(250,199,117,.4)}
+.day-pill .dl{font-size:10px;font-weight:500;color:var(--dim);text-transform:uppercase}
+.day-pill .dd{font-family:'Bebas Neue',sans-serif;font-size:18px;color:#ccc;line-height:1.1}
+.day-pill.active .dl,.day-pill.active .dd{color:#fff}
+.custom-dot{position:absolute;top:4px;right:6px;width:5px;height:5px;border-radius:50%;background:#FAC775}
+
+/* ── CONTENT ── */
+.content{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 14px 100px;overscroll-behavior:contain}
+.content::-webkit-scrollbar{display:none}
+
+/* ── NAV ── */
+.nav{background:rgba(14,14,14,.98);border-top:0.5px solid var(--border);display:flex;padding:8px 0;padding-bottom:max(8px,env(safe-area-inset-bottom));flex-shrink:0;position:relative;z-index:10}
+.nav-btn{flex:1;border:none;background:transparent;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;padding:4px 0}
+.nav-icon{font-size:16px}
+.nav-label{font-size:9px;font-weight:500;color:var(--dim)}
+.nav-btn.ac .nav-label{color:var(--red)}
+.nav-btn.aa .nav-label{color:#378ADD}
+
+/* ── PANELS ── */
+.panel{display:none}.panel.active{display:block}
+
+/* ── CARDS ── */
+.card{background:rgba(28,28,28,.95);border-radius:16px;border:0.5px solid var(--border);padding:14px;margin-bottom:10px}
+.card-title{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--dim);margin-bottom:10px}
+.sec-label{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:1px;color:var(--text);margin-bottom:4px}
+.sec-sub{font-size:12px;color:var(--dim);margin-bottom:12px}
+.inp{width:100%;padding:10px 12px;background:rgba(255,255,255,.06);border:0.5px solid var(--border);border-radius:10px;font-family:'DM Sans',sans-serif;font-size:13px;color:var(--text);margin-bottom:8px}
+.inp-row{display:flex;gap:6px;margin-bottom:8px}
+.inp-row .inp{margin-bottom:0}
+.btn-r{width:100%;padding:13px;background:var(--red);border:none;border-radius:12px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;color:#fff;cursor:pointer;margin-top:4px}
+.btn-b{width:100%;padding:13px;background:var(--blue);border:none;border-radius:12px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;color:#fff;cursor:pointer;margin-top:4px}
+.btn-o{width:100%;padding:11px;background:transparent;border:0.5px solid var(--border);border-radius:12px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;color:var(--muted);cursor:pointer;margin-top:8px}
+
+/* ── WOD ── */
+.wod-card{background:rgba(28,28,28,.95);border-radius:16px;border:0.5px solid rgba(255,255,255,.08);padding:16px;margin-bottom:10px}
+.wod-tag{display:inline-block;font-size:9px;font-weight:600;letter-spacing:1px;text-transform:uppercase;padding:3px 9px;border-radius:20px;margin-bottom:8px}
+.tag-amrap{background:#3a1010;color:#F09595}
+.tag-fortime{background:#0d1f35;color:#85B7EB}
+.tag-emom{background:#1a0d35;color:#C5B7EB}
+.tag-rest{background:#1e1e1e;color:#555}
+.tag-strength{background:#2a1f08;color:#FAC775}
+.tag-custom{background:rgba(250,199,117,.08);color:#FAC775;border:0.5px solid rgba(250,199,117,.2)}
+.wod-name{font-family:'Bebas Neue',sans-serif;font-size:36px;letter-spacing:2px;color:var(--text);line-height:1}
+.wod-sub{font-size:12px;color:var(--dim);margin-top:2px}
+.chips{display:flex;gap:6px;margin-top:12px}
+.chip{background:rgba(255,255,255,.05);border:0.5px solid var(--border);border-radius:10px;padding:8px 10px;text-align:center;flex:1}
+.chip-val{font-family:'Bebas Neue',sans-serif;font-size:20px;color:var(--text);line-height:1}
+.chip-lbl{font-size:9px;color:var(--dim);text-transform:uppercase;letter-spacing:.4px}
+.mov{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-bottom:0.5px solid rgba(255,255,255,.06)}
+.mov:last-child{border:none;padding-bottom:0}
+.mov-n{font-family:'Bebas Neue',sans-serif;font-size:22px;min-width:38px;line-height:1.1}
+.mov-name{font-size:14px;font-weight:500;color:#ddd}
+.mov-det{font-size:11px;color:var(--dim);margin-top:2px}
+
+/* ── SCALE ── */
+.scale-sel{display:flex;gap:6px;margin-bottom:12px}
+.scale-btn{flex:1;padding:9px 4px;border-radius:12px;border:0.5px solid var(--border);background:rgba(255,255,255,.04);font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;color:var(--dim);cursor:pointer;text-align:center;transition:all .15s}
+.scale-btn.srx.active{background:var(--red);border-color:var(--red);color:#fff}
+.scale-btn.ssc.active{background:var(--blue);border-color:var(--blue);color:#fff}
+.scale-btn.sbg.active{background:var(--green);border-color:var(--green);color:#fff}
+.tip-box{border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:12px;line-height:1.5;border:0.5px solid}
+.tip-rx{background:var(--red-dim);color:#F09595;border-color:var(--red-border)}
+.tip-scaled{background:rgba(24,95,165,.1);color:#85B7EB;border-color:rgba(24,95,165,.3)}
+.tip-beginner{background:rgba(59,109,17,.1);color:#97C459;border-color:rgba(59,109,17,.3)}
+
+/* ── RPE ── */
+.rpe-row{display:flex;gap:4px;margin-bottom:12px}
+.rpe-b{flex:1;padding:7px 2px;border:0.5px solid var(--border);background:rgba(255,255,255,.04);border-radius:8px;font-size:11px;font-weight:500;color:var(--dim);cursor:pointer;text-align:center;font-family:'DM Sans',sans-serif}
+.rpe-b.active{background:#3a2800;color:#FAC775;border-color:#854F0B}
+
+/* ── TIMER ── */
+.timer-display{font-family:'Bebas Neue',sans-serif;font-size:72px;letter-spacing:4px;color:var(--text);text-align:center;margin:14px 0 4px}
+.timer-display.running{color:var(--red)}
+.timer-display.done{color:#1DB954}
+.timer-status{text-align:center;font-size:12px;color:var(--dim);margin-bottom:14px}
+.t-controls{display:flex;gap:8px}
+.t-controls button{flex:1;padding:12px;border:0.5px solid var(--border);background:rgba(255,255,255,.04);border-radius:12px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;color:var(--muted);cursor:pointer}
+.t-controls button.go{background:var(--red);color:#fff;border-color:var(--red)}
+.type-row{display:flex;gap:6px;margin-bottom:14px}
+.type-btn{flex:1;padding:8px 4px;border:0.5px solid var(--border);background:rgba(255,255,255,.04);border-radius:10px;font-size:11px;font-weight:500;color:var(--dim);cursor:pointer;text-align:center;font-family:'DM Sans',sans-serif}
+.type-btn.active{background:#3a1010;color:#F09595;border-color:rgba(226,75,74,.4)}
+
+/* ── SPOTIFY ── */
+.sp-bar{display:flex;align-items:center;gap:10px;background:rgba(29,185,84,.07);border:0.5px solid rgba(29,185,84,.2);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.sp-icon{width:36px;height:36px;border-radius:50%;background:#1DB954;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.sp-toggle{width:40px;height:22px;border-radius:11px;background:#1DB954;border:0.5px solid #1DB954;position:relative;cursor:pointer;flex-shrink:0}
+.sp-knob{position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .2s}
+.sp-toggle.off{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.15)}
+.sp-toggle.off .sp-knob{transform:translateX(0)}
+.sp-toggle:not(.off) .sp-knob{transform:translateX(18px)}
+.sp-playlist-card{background:rgba(28,28,28,.95);border-radius:16px;border:0.5px solid rgba(29,185,84,.15);padding:14px;margin-bottom:10px;position:relative;overflow:hidden}
+.sp-playlist-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:#1DB954}
+.sp-track{display:flex;align-items:center;gap:10px;padding:7px 10px;background:rgba(255,255,255,.03);border-radius:10px;border:0.5px solid rgba(255,255,255,.05);margin-bottom:6px}
+.sp-bpm{font-size:10px;font-weight:600;color:#1DB954;background:rgba(29,185,84,.1);padding:2px 6px;border-radius:6px;margin-left:auto}
+.sp-open-btn{width:100%;padding:11px;background:#1DB954;border:none;border-radius:12px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;color:#000;cursor:pointer;margin-top:10px}
+.sp-now-playing{display:none;align-items:center;gap:10px;background:rgba(29,185,84,.06);border:0.5px solid rgba(29,185,84,.2);border-radius:12px;padding:10px 12px;margin-top:12px}
+.sp-now-playing.vis{display:flex}
+.sp-bars-anim{display:flex;align-items:flex-end;gap:2px;height:16px}
+.sp-bar-a{width:3px;border-radius:2px;background:#1DB954}
+@keyframes b1{0%,100%{height:4px}50%{height:14px}}
+@keyframes b2{0%,100%{height:8px}50%{height:6px}}
+@keyframes b3{0%,100%{height:12px}50%{height:4px}}
+@keyframes b4{0%,100%{height:6px}50%{height:13px}}
+.sp-bar-a:nth-child(1){animation:b1 .8s ease-in-out infinite}
+.sp-bar-a:nth-child(2){animation:b2 .7s ease-in-out infinite .1s}
+.sp-bar-a:nth-child(3){animation:b3 .9s ease-in-out infinite .05s}
+.sp-bar-a:nth-child(4){animation:b4 .75s ease-in-out infinite .15s}
+
+/* ── PRs ── */
+.pr-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.pr-card{background:rgba(28,28,28,.95);border:0.5px solid var(--border);border-radius:14px;padding:12px}
+.pr-nm{font-size:11px;color:var(--dim);margin-bottom:3px}
+.pr-v{font-family:'Bebas Neue',sans-serif;font-size:28px;color:var(--text);line-height:1}
+.pr-u{font-size:11px;color:var(--dim)}
+.pr-d{font-size:10px;color:#333;margin-top:3px}
+.pr-b{display:inline-block;font-size:8px;font-weight:600;background:rgba(59,109,17,.2);color:#97C459;padding:2px 6px;border-radius:8px;margin-left:3px}
+
+/* ── HISTORY ── */
+.hist-item{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:0.5px solid rgba(255,255,255,.06)}
+.hist-item:last-child{border:none;padding-bottom:0}
+.hd-col{text-align:center;min-width:32px}
+.hd-day{font-family:'Bebas Neue',sans-serif;font-size:20px;color:var(--red);line-height:1}
+.hd-mon{font-size:9px;color:var(--dim);text-transform:uppercase}
+.hw{font-size:13px;font-weight:500;color:#ddd}
+.hr{font-size:11px;color:var(--dim)}
+.ht{display:inline-block;font-size:9px;font-weight:600;background:rgba(255,255,255,.05);border:0.5px solid var(--border);padding:2px 7px;border-radius:8px;color:var(--dim);margin-top:3px}
+
+/* ── PROFILE ── */
+.profile-hero{background:rgba(28,28,28,.95);border-radius:16px;border:0.5px solid var(--border);padding:20px 16px 16px;margin-bottom:10px}
+.avatar{width:64px;height:64px;border-radius:50%;background:#2a0a0a;border:2px solid var(--red);display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:26px;color:var(--red);cursor:pointer;flex-shrink:0;overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.level-badge{font-size:10px;font-weight:700;letter-spacing:.6px;padding:3px 10px;border-radius:20px;background:#3a1010;color:#F09595}
+.edit-btn{margin-left:auto;font-size:11px;color:var(--dim);background:rgba(255,255,255,.05);border:0.5px solid var(--border);border-radius:8px;padding:5px 10px;cursor:pointer}
+.streak-bar{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.04);border-radius:12px;padding:10px 14px}
+.streak-val{font-family:'Bebas Neue',sans-serif;font-size:28px;color:var(--red);line-height:1}
+.streak-lbl{font-size:11px;color:var(--dim)}
+.streak-dots{display:flex;gap:5px;margin-left:auto}
+.dot{width:8px;height:8px;border-radius:50%;background:#222}
+.dot.done{background:var(--red)}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.stat-card{background:rgba(28,28,28,.95);border:0.5px solid var(--border);border-radius:14px;padding:14px}
+.stat-val{font-family:'Bebas Neue',sans-serif;font-size:32px;color:var(--text);line-height:1;margin-bottom:2px}
+.stat-lbl{font-size:11px;color:var(--dim)}
+.stat-trend{font-size:10px;font-weight:600;margin-top:4px;color:#97C459}
+.month-bars{display:flex;align-items:flex-end;gap:3px;height:60px;margin-bottom:6px}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px}
+.bar{width:100%;border-radius:4px 4px 0 0;background:#3a1010;border:0.5px solid var(--red);min-height:4px}
+.bar-lbl{font-size:8px;color:var(--dim)}
+.week-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:6px}
+.week-cell{aspect-ratio:1;border-radius:6px;background:rgba(255,255,255,.03);border:0.5px solid rgba(255,255,255,.06);display:flex;align-items:center;justify-content:center}
+.week-cell.trained{background:rgba(226,75,74,.15);border-color:rgba(226,75,74,.3)}
+.wc-dot{width:5px;height:5px;border-radius:50%;background:var(--red)}
+.edit-form{display:none;margin-top:12px;border-top:0.5px solid var(--border);padding-top:12px}
+.edit-form.open{display:block}
+.wod-dist{display:flex;gap:6px}
+.dist-item{flex:1;border-radius:10px;padding:8px 6px;text-align:center;border:0.5px solid}
+.dist-pct{font-family:'Bebas Neue',sans-serif;font-size:20px;line-height:1}
+.dist-name{font-size:9px;margin-top:2px}
+.dist-amrap{background:#2a0a0a;border-color:rgba(226,75,74,.3)}.dist-amrap .dist-pct,.dist-amrap .dist-name{color:#F09595}
+.dist-fortime{background:#0d1f35;border-color:rgba(24,95,165,.3)}.dist-fortime .dist-pct,.dist-fortime .dist-name{color:#85B7EB}
+.dist-emom{background:#0f2210;border-color:rgba(59,109,17,.3)}.dist-emom .dist-pct,.dist-emom .dist-name{color:#97C459}
+.dist-strength{background:#2a1f08;border-color:rgba(186,117,23,.3)}.dist-strength .dist-pct,.dist-strength .dist-name{color:#FAC775}
+
+/* ── PARCERIAS ── */
+.featured-partner{background:rgba(28,28,28,.95);border:0.5px solid rgba(255,255,255,.1);border-radius:16px;padding:16px;margin-bottom:10px;display:flex;align-items:center;gap:14px;cursor:pointer;position:relative;overflow:hidden}
+.featured-partner::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--red),#FAC775)}
+.featured-badge{position:absolute;top:12px;right:12px;font-size:8px;font-weight:700;letter-spacing:.5px;padding:2px 8px;border-radius:20px;background:var(--red);color:#fff}
+.partners-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.partner-card{background:rgba(28,28,28,.95);border:0.5px solid var(--border);border-radius:14px;padding:14px 12px;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;text-decoration:none;transition:border-color .15s}
+.partner-card:hover{border-color:rgba(255,255,255,.2)}
+.partner-logo{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:13px;flex-shrink:0}
+.partner-name{font-size:12px;font-weight:600;color:#ddd;text-align:center}
+.partner-tag{font-size:9px;color:var(--dim);text-align:center}
+.partners-cat{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--dim);margin-bottom:8px}
+
+/* ── COACH DASHBOARD ── */
+.stats-row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px}
+.stat-mini{background:rgba(28,28,28,.95);border:0.5px solid var(--border);border-radius:12px;padding:12px 8px;text-align:center}
+.stat-mini-val{font-family:'Bebas Neue',sans-serif;font-size:26px;color:var(--text);line-height:1}
+.stat-mini-lbl{font-size:9px;color:var(--dim);text-transform:uppercase;letter-spacing:.4px;margin-top:2px}
+.code-display{background:var(--red-dim);border:0.5px solid var(--red-border);border-radius:14px;padding:16px;text-align:center;margin-bottom:10px}
+.code-big{font-family:'Bebas Neue',sans-serif;font-size:38px;letter-spacing:8px;color:var(--red)}
+.code-share{display:inline-block;font-size:11px;font-weight:600;color:#F09595;background:var(--red-dim);border:0.5px solid var(--red-border);padding:6px 14px;border-radius:20px;cursor:pointer;margin-top:8px}
+.atleta-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:0.5px solid rgba(255,255,255,.05)}
+.atleta-row:last-child{border:none}
+.av{width:34px;height:34px;border-radius:50%;background:rgba(55,138,221,.1);border:0.5px solid rgba(55,138,221,.2);display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:14px;color:#85B7EB;flex-shrink:0}
+.aname{font-size:13px;font-weight:500;color:#ccc}
+.ameta{font-size:10px;color:var(--dim)}
+.wod-item{background:rgba(28,28,28,.95);border:0.5px solid var(--border);border-radius:12px;padding:12px;margin-bottom:8px;display:flex;align-items:center;gap:10px}
+.wod-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.wod-item-name{font-family:'Bebas Neue',sans-serif;font-size:17px;color:var(--text)}
+.wod-item-meta{font-size:10px;color:var(--dim)}
+.pub-btn{font-size:10px;font-weight:600;padding:5px 10px;border-radius:8px;border:0.5px solid rgba(59,109,17,.3);cursor:pointer;background:transparent;color:#97C459}
+.pub-btn.on{background:rgba(59,109,17,.1)}
+
+/* ── CRIADOR DE WODS ── */
+.type-pills{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.type-pill{padding:7px 12px;border-radius:20px;border:0.5px solid var(--border);background:rgba(255,255,255,.04);font-size:11px;font-weight:600;color:var(--dim);cursor:pointer;font-family:'DM Sans',sans-serif}
+.tp-a{background:#3a1010;color:#F09595;border-color:rgba(226,75,74,.3)}
+.tp-f{background:#0d1f35;color:#85B7EB;border-color:rgba(24,95,165,.3)}
+.tp-e{background:#1a0d35;color:#C5B7EB;border-color:rgba(101,77,219,.3)}
+.tp-s{background:#2a1f08;color:#FAC775;border-color:rgba(186,117,23,.3)}
+.mov-row-b{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.03);border:0.5px solid rgba(255,255,255,.06);border-radius:9px;padding:6px 10px;margin-bottom:5px}
+.mov-reps-inp{width:50px;padding:5px;background:rgba(255,255,255,.06);border:0.5px solid var(--border);border-radius:7px;font-family:'Bebas Neue',sans-serif;font-size:15px;color:var(--red);text-align:center}
+.mov-name-b{flex:1;background:transparent;border:none;font-family:'DM Sans',sans-serif;font-size:12px;color:#ccc;outline:none}
+.mov-del-b{background:transparent;border:none;color:#333;cursor:pointer;font-size:13px}
+.add-row{display:flex;gap:6px;margin-top:6px}
+.add-inp{flex:1;padding:8px 10px;background:rgba(255,255,255,.05);border:0.5px solid rgba(255,255,255,.07);border-radius:9px;font-family:'DM Sans',sans-serif;font-size:12px;color:#ccc}
+.add-btn{padding:8px 12px;background:var(--red-dim);border:0.5px solid var(--red-border);border-radius:9px;font-size:11px;font-weight:600;color:#F09595;cursor:pointer}
+.day-pills-row{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:12px}
+.day-sel-pill{padding:7px 10px;border-radius:10px;border:0.5px solid var(--border);background:rgba(255,255,255,.04);font-size:11px;font-weight:500;color:var(--dim);cursor:pointer}
+.day-sel-pill.active{background:#2a1800;border-color:#FAC775;color:#FAC775}
+.wod-lib-card{background:rgba(28,28,28,.95);border:0.5px solid var(--border);border-radius:12px;padding:12px;margin-bottom:8px;display:flex;align-items:center;gap:10px;cursor:pointer}
+.wod-lib-card.custom-wod{border-color:rgba(250,199,117,.2)}
+.wod-lib-name{font-family:'Bebas Neue',sans-serif;font-size:17px;color:var(--text)}
+.wod-lib-meta{font-size:10px;color:var(--dim)}
+.wod-lib-tag{display:inline-block;font-size:8px;font-weight:600;letter-spacing:.5px;padding:2px 7px;border-radius:8px;margin-top:4px}
+
+/* ── TOAST ── */
+.toast{position:absolute;bottom:90px;left:50%;transform:translateX(-50%);background:#1DB954;color:#000;font-size:12px;font-weight:600;padding:10px 20px;border-radius:20px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:999;white-space:nowrap;max-width:300px;text-align:center}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+
+<div class="app">
+
+<!-- BG PATTERN -->
+<div class="bg-pattern">
+  <svg viewBox="0 0 375 780" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+    <g transform="rotate(-20,187,180)">
+      <rect x="60" y="174" width="255" height="12" rx="6" fill="#444" stroke="#666" stroke-width="1"/>
+      <rect x="48" y="158" width="28" height="44" rx="5" fill="#333" stroke="#888" stroke-width="1.5"/>
+      <rect x="22" y="163" width="28" height="34" rx="4" fill="#2a2a2a" stroke="#777" stroke-width="1"/>
+      <rect x="299" y="158" width="28" height="44" rx="5" fill="#333" stroke="#888" stroke-width="1.5"/>
+      <rect x="325" y="163" width="28" height="34" rx="4" fill="#2a2a2a" stroke="#777" stroke-width="1"/>
+    </g>
+    <g transform="rotate(15,187,600)">
+      <rect x="30" y="594" width="315" height="12" rx="6" fill="#333" stroke="#555" stroke-width="1"/>
+      <rect x="16" y="578" width="30" height="48" rx="5" fill="#2a2a2a" stroke="#666" stroke-width="1.5"/>
+      <rect x="329" y="578" width="30" height="48" rx="5" fill="#2a2a2a" stroke="#666" stroke-width="1.5"/>
+    </g>
+    <g transform="translate(290,60)">
+      <ellipse cx="0" cy="0" rx="46" ry="46" fill="#1a1a1a" stroke="#555" stroke-width="2.5"/>
+      <ellipse cx="0" cy="0" rx="10" ry="10" fill="#222" stroke="#666" stroke-width="1.5"/>
+      <text x="0" y="4" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#555">45</text>
+    </g>
+    <g transform="translate(70,700)">
+      <ellipse cx="0" cy="0" rx="38" ry="38" fill="#1a1a1a" stroke="#444" stroke-width="2"/>
+      <ellipse cx="0" cy="0" rx="8" ry="8" fill="#222" stroke="#555" stroke-width="1.5"/>
+      <text x="0" y="4" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#444">25</text>
+    </g>
+    <g transform="translate(320,380)">
+      <ellipse cx="0" cy="0" rx="42" ry="42" fill="#1a1a1a" stroke="#444" stroke-width="2"/>
+      <ellipse cx="0" cy="0" rx="9" ry="9" fill="#1e1e1e" stroke="#555" stroke-width="1.5"/>
+      <text x="0" y="4" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#444">35</text>
+    </g>
+    <line x1="0" y1="300" x2="375" y2="480" stroke="#2a2a2a" stroke-width="6" stroke-linecap="round"/>
+  </svg>
+</div>
+
+<!-- ══ AUTH VIEW ══ -->
+<div class="view active" id="view-auth" style="z-index:10">
+  <div class="auth-wrap">
+    <div class="auth-hero">
+      <svg width="220" height="56" viewBox="0 0 220 56" xmlns="http://www.w3.org/2000/svg">
+        <g transform="translate(0,4)">
+          <polygon points="24,0 44,11.5 44,34.5 24,46 4,34.5 4,11.5" fill="#E24B4A"/>
+          <rect x="8" y="20" width="32" height="6" rx="3" fill="#111"/>
+          <rect x="5" y="16" width="6" height="14" rx="2" fill="#111"/>
+          <rect x="37" y="16" width="6" height="14" rx="2" fill="#111"/>
+          <rect x="3" y="18.5" width="3" height="9" rx="1.5" fill="#111"/>
+          <rect x="42" y="18.5" width="3" height="9" rx="1.5" fill="#111"/>
+        </g>
+        <text x="58" y="24" font-family="'Arial Black','Arial Bold',Arial,sans-serif" font-weight="900" font-size="22" letter-spacing="-0.5">
+          <tspan fill="#ffffff">MY</tspan><tspan fill="#E24B4A">BOX</tspan>
+        </text>
+        <text x="59" y="42" font-family="Arial,sans-serif" font-weight="400" font-size="12" fill="#555" letter-spacing="3">CROSSFIT</text>
+      </svg>
+      <div style="margin-top:12px;font-size:12px;color:#444">A plataforma de CrossFit para coaches e atletas</div>
+    </div>
+
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="tab-login" onclick="switchTab('login')">Entrar</button>
+      <button class="auth-tab" id="tab-registo" onclick="switchTab('registo')">Registar Coach</button>
+    </div>
+
+    <div class="auth-form">
+      <!-- LOGIN -->
+      <div class="auth-screen active" id="as-login">
+        <div class="role-selector">
+          <div class="role-btn rc" id="rb-c" onclick="selectRole('coach')"><span class="ri">🏋️</span><span>Coach</span></div>
+          <div class="role-btn" id="rb-a" onclick="selectRole('atleta')"><span class="ri">🏃</span><span>Atleta</span></div>
+        </div>
+        <div id="lf-coach">
+          <div class="inp-group"><div class="inp-label">Email <span style="font-size:10px;color:#E24B4A;cursor:pointer" onclick="showToast('Demo: coach@box.com / 1234')">Ver demo</span></div><input type="email" class="inp-field" id="lEmail" placeholder="coach@meubox.com"/></div>
+          <div class="inp-group"><div class="inp-label">Password <span style="font-size:10px;color:#E24B4A;cursor:pointer" onclick="showToast('Funcionalidade em breve!')">Esqueci-me</span></div><input type="password" class="inp-field" id="lPass" placeholder="••••••••"/></div>
+          <button class="btn-main btn-red" onclick="loginCoach()">Entrar como Coach</button>
+          <div class="switch-link" onclick="switchTab('registo')">Ainda não tens conta? <span>Regista-te aqui</span></div>
+        </div>
+        <div id="lf-atleta" style="display:none">
+          <div class="inp-group"><div class="inp-label">Código do Box</div><input type="text" class="code-big-inp" id="lCode" placeholder="PORTO" maxlength="6"/><div class="inp-hint">Pede o código ao teu Coach</div></div>
+          <div class="inp-group" style="margin-top:10px"><div class="inp-label">O teu nome</div><input type="text" class="inp-field" id="lNome" placeholder="João Silva"/></div>
+          <button class="btn-main btn-blue-m" onclick="loginAtleta()">Entrar no Box</button>
+        </div>
+        <div class="error-msg" id="loginErr"></div>
+      </div>
+
+      <!-- REGISTO -->
+      <div class="auth-screen" id="as-registo">
+        <div id="reg1">
+          <div class="step-bar"><div class="step done"></div><div class="step" id="s2"></div><div class="step" id="s3"></div></div>
+          <div class="step-lbl">Passo 1 de 3 · Dados pessoais</div>
+          <div class="inp-group"><div class="inp-label">Nome completo</div><input type="text" class="inp-field" id="rNome" placeholder="Pedro Ferreira" oninput="vNome()"/><div class="inp-hint" id="rNomeH"></div></div>
+          <div class="inp-group"><div class="inp-label">Email</div><input type="email" class="inp-field" id="rEmail" placeholder="coach@meubox.com" oninput="vEmail()"/><div class="inp-hint" id="rEmailH"></div></div>
+          <div class="inp-group"><div class="inp-label">Password</div><input type="password" class="inp-field" id="rPass" placeholder="Mínimo 6 caracteres" oninput="vPass()"/><div class="inp-hint" id="rPassH"></div></div>
+          <div class="inp-group"><div class="inp-label">Confirmar password</div><input type="password" class="inp-field" id="rPass2" placeholder="Repete a password" oninput="vPass2()"/><div class="inp-hint" id="rPass2H"></div></div>
+          <button class="btn-main btn-red" onclick="goReg2()">Continuar →</button>
+          <div class="error-msg" id="regE1"></div>
+        </div>
+        <div id="reg2" style="display:none">
+          <div class="step-bar"><div class="step done"></div><div class="step done"></div><div class="step" id="s3b"></div></div>
+          <div class="step-lbl">Passo 2 de 3 · O teu Box</div>
+          <div class="inp-group"><div class="inp-label">Nome do Box</div><input type="text" class="inp-field" id="rBox" placeholder="CrossFit Porto"/></div>
+          <div class="inp-group"><div class="inp-label">Cidade</div><input type="text" class="inp-field" id="rCidade" placeholder="Porto"/></div>
+          <div class="inp-group"><div class="inp-label">Nº de atletas</div><select class="inp-field" id="rAtletas" style="appearance:none"><option>Seleciona...</option><option>1-10</option><option>11-30</option><option>31-60</option><option>60+</option></select></div>
+          <div class="inp-group"><div class="inp-label">Código do Box <span style="font-size:9px;color:#444;font-weight:400;text-transform:none">(personalizável)</span></div><input type="text" class="inp-field" id="rCode" placeholder="PORTO" maxlength="6" style="font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:5px;color:#E24B4A;text-transform:uppercase" oninput="this.value=this.value.toUpperCase()"/><div class="inp-hint">Os atletas usam este código para entrar</div></div>
+          <div style="display:flex;gap:8px;margin-top:4px">
+            <button class="btn-main btn-red" style="flex:1;padding:11px" onclick="goReg3()">Continuar →</button>
+            <button class="btn-main btn-out" style="flex:0 0 48px;padding:11px" onclick="showReg(1)">←</button>
+          </div>
+          <div class="error-msg" id="regE2"></div>
+        </div>
+        <div id="reg3" style="display:none">
+          <div class="step-bar"><div class="step done"></div><div class="step done"></div><div class="step done"></div></div>
+          <div class="step-lbl">Passo 3 de 3 · Confirmar</div>
+          <div class="card" style="margin-bottom:12px">
+            <div class="card-title">Resumo</div>
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <div style="display:flex;justify-content:space-between"><span style="font-size:11px;color:#444">Nome</span><span style="font-size:12px;color:#ccc" id="sNome">—</span></div>
+              <div style="display:flex;justify-content:space-between"><span style="font-size:11px;color:#444">Email</span><span style="font-size:12px;color:#ccc" id="sEmail">—</span></div>
+              <div style="display:flex;justify-content:space-between"><span style="font-size:11px;color:#444">Box</span><span style="font-size:12px;color:#ccc" id="sBox">—</span></div>
+              <div style="display:flex;justify-content:space-between"><span style="font-size:11px;color:#444">Código</span><span style="font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:3px;color:#E24B4A" id="sCode">—</span></div>
+            </div>
+          </div>
+          <div class="gen-code-box">
+            <div style="font-size:10px;font-weight:600;color:#555;text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px">Código do Box</div>
+            <div class="gen-code-big" id="sCodeBig">PORTO</div>
+            <div style="font-size:11px;color:#555;line-height:1.5">Partilha com os teus atletas para entrarem na app</div>
+          </div>
+          <div class="cb-row"><input type="checkbox" id="cbTermos"/><label for="cbTermos">Aceito os termos de utilização e política de privacidade</label></div>
+          <div class="cb-row"><input type="checkbox" id="cbNews"/><label for="cbNews">Quero receber dicas de programação (opcional)</label></div>
+          <button class="btn-main btn-green" onclick="criarConta()">Criar conta e entrar 🚀</button>
+          <button class="btn-main btn-out" style="margin-top:8px" onclick="showReg(2)">← Voltar</button>
+          <div class="error-msg" id="regE3"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ COACH VIEW ══ -->
+<div class="view" id="view-coach">
+  <div class="topbar">
+    <svg width="140" height="28" viewBox="0 0 140 28" xmlns="http://www.w3.org/2000/svg">
+      <g transform="translate(0,1)">
+        <polygon points="13,0 24,6 24,18 13,24 2,18 2,6" fill="#E24B4A"/>
+        <rect x="4" y="10" width="18" height="4" rx="2" fill="#111"/>
+        <rect x="2.5" y="7.5" width="4" height="9" rx="1.5" fill="#111"/>
+        <rect x="19.5" y="7.5" width="4" height="9" rx="1.5" fill="#111"/>
+        <rect x="1" y="9" width="2" height="6" rx="1" fill="#111"/>
+        <rect x="23" y="9" width="2" height="6" rx="1" fill="#111"/>
+      </g>
+      <text x="32" y="11" font-family="'Arial Black','Arial Bold',Arial,sans-serif" font-weight="900" font-size="12" letter-spacing="-0.3">
+        <tspan fill="#ffffff">MY</tspan><tspan fill="#E24B4A">BOX</tspan>
+      </text>
+      <text x="33" y="22" font-family="Arial,sans-serif" font-weight="400" font-size="7" fill="#444" letter-spacing="2">CROSSFIT</text>
+    </svg>
+    <div style="display:flex;align-items:center;gap:8px">
+      <span class="role-badge badge-coach">Coach</span>
+      <button class="logout-btn" onclick="logout()">Sair</button>
+    </div>
+  </div>
+  <div class="content">
+    <div class="panel active" id="cp-dash">
+      <div class="sec-label" id="cWelcome">Dashboard</div>
+      <div class="sec-sub" id="cBoxInfo">O teu box</div>
+      <div class="stats-row-3">
+        <div class="stat-mini"><div class="stat-mini-val">4</div><div class="stat-mini-lbl">Atletas</div></div>
+        <div class="stat-mini"><div class="stat-mini-val" id="cNWods">2</div><div class="stat-mini-lbl">WODs</div></div>
+        <div class="stat-mini"><div class="stat-mini-val">7</div><div class="stat-mini-lbl">Streak</div></div>
+      </div>
+      <div class="code-display">
+        <div style="font-size:9px;font-weight:600;color:#555;text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px">Código do Box</div>
+        <div class="code-big" id="cCode">PORTO</div>
+        <div style="font-size:10px;color:#555;margin-top:4px">Partilha com os teus atletas</div>
+        <div class="code-share" onclick="showToast('Código copiado! 📋')">Copiar código</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Atletas do box</div>
+        <div class="atleta-row"><div class="av">JD</div><div><div class="aname">João Dias</div><div class="ameta">Rx · 7 treinos este mês</div></div><div style="margin-left:auto;color:#97C459;font-size:13px">✓</div></div>
+        <div class="atleta-row"><div class="av">AS</div><div><div class="aname">Ana Silva</div><div class="ameta">Scaled · 5 treinos</div></div><div style="margin-left:auto;color:#97C459;font-size:13px">✓</div></div>
+        <div class="atleta-row"><div class="av">MR</div><div><div class="aname">Miguel Ramos</div><div class="ameta">Rx · 6 treinos</div></div><div style="margin-left:auto;color:#444;font-size:13px">—</div></div>
+        <div class="atleta-row"><div class="av">CF</div><div><div class="aname">Catarina F.</div><div class="ameta">Beginner · 4 treinos</div></div><div style="margin-left:auto;color:#444;font-size:13px">—</div></div>
+      </div>
+    </div>
+    <div class="panel" id="cp-wods">
+      <div class="sec-label">WODs</div>
+      <div class="sec-sub">Gere e publica para os atletas</div>
+      <div id="coachWodList"></div>
+      <button class="btn-r" onclick="showCP('cp-criar',2)">+ Criar novo WOD</button>
+    </div>
+    <div class="panel" id="cp-criar">
+      <div class="sec-label">Novo WOD</div>
+      <div class="sec-sub">Publicado para todos os atletas</div>
+      <div class="card">
+        <div class="card-title">Nome</div>
+        <input type="text" id="cWNome" class="inp" placeholder="Ex: CINDY, FRAN..."/>
+        <div class="card-title">Tipo</div>
+        <div class="type-pills">
+          <div class="type-pill tp-a" id="ctp-a" onclick="cSelType('amrap')">AMRAP</div>
+          <div class="type-pill" id="ctp-f" onclick="cSelType('fortime')">For Time</div>
+          <div class="type-pill" id="ctp-e" onclick="cSelType('emom')">EMOM</div>
+          <div class="type-pill" id="ctp-s" onclick="cSelType('strength')">Strength</div>
+        </div>
+        <div style="display:flex;gap:8px">
+          <div style="flex:1"><div class="card-title">Min</div><input type="number" id="cWMins" class="inp" placeholder="20" style="margin:0"/></div>
+          <div style="flex:1"><div class="card-title">Dia</div><select id="cWDay" class="inp" style="margin:0"><option value="0">Dom</option><option value="1">Seg</option><option value="2">Ter</option><option value="3">Qua</option><option value="4">Qui</option><option value="5">Sex</option><option value="6">Sáb</option></select></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Movimentos</div>
+        <div id="cMovBuilder"></div>
+        <div class="add-row">
+          <input type="text" id="cMNome" class="add-inp" placeholder="Movimento"/>
+          <input type="number" id="cMReps" class="add-inp" placeholder="Reps" style="width:60px"/>
+          <button class="add-btn" onclick="cAddMov()">+ Add</button>
+        </div>
+      </div>
+      <button class="btn-r" onclick="cPublicar()">Publicar para atletas 📢</button>
+      <button class="btn-o" onclick="showCP('cp-wods',1)">Cancelar</button>
+    </div>
+    <div class="panel" id="cp-resultados">
+      <div class="sec-label">Resultados</div>
+      <div class="sec-sub">Submetidos pelos atletas</div>
+      <div class="card">
+        <div class="atleta-row"><div class="av">JD</div><div><div class="aname">João Dias · CINDY</div><div class="ameta">18 rds + 5 · Rx</div></div><div style="margin-left:auto;font-family:'Bebas Neue',sans-serif;font-size:15px;color:var(--text)">08:42</div></div>
+        <div class="atleta-row"><div class="av">AS</div><div><div class="aname">Ana Silva · CINDY</div><div class="ameta">15 rds + 8 · Scaled</div></div><div style="margin-left:auto;font-family:'Bebas Neue',sans-serif;font-size:15px;color:var(--text)">09:15</div></div>
+        <div class="atleta-row"><div class="av">MR</div><div><div class="aname">Miguel Ramos · CINDY</div><div class="ameta">20 rds · Rx</div></div><div style="margin-left:auto;font-family:'Bebas Neue',sans-serif;font-size:15px;color:var(--text)">07:30</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="nav" id="cNav">
+    <button class="nav-btn ac" onclick="showCP('cp-dash',0)"><span class="nav-icon">📊</span><span class="nav-label">Dashboard</span></button>
+    <button class="nav-btn" onclick="showCP('cp-wods',1)"><span class="nav-icon">🏋️</span><span class="nav-label">WODs</span></button>
+    <button class="nav-btn" onclick="showCP('cp-criar',2)"><span class="nav-icon">✏️</span><span class="nav-label">Criar</span></button>
+    <button class="nav-btn" onclick="showCP('cp-resultados',3)"><span class="nav-icon">📋</span><span class="nav-label">Resultados</span></button>
+  </div>
+</div>
+
+<!-- ══ ATLETA VIEW ══ -->
+<div class="view" id="view-atleta">
+  <div class="topbar" style="border-bottom-color:rgba(55,138,221,.15)">
+    <svg width="140" height="28" viewBox="0 0 140 28" xmlns="http://www.w3.org/2000/svg">
+      <g transform="translate(0,1)">
+        <polygon points="13,0 24,6 24,18 13,24 2,18 2,6" fill="#E24B4A"/>
+        <rect x="4" y="10" width="18" height="4" rx="2" fill="#111"/>
+        <rect x="2.5" y="7.5" width="4" height="9" rx="1.5" fill="#111"/>
+        <rect x="19.5" y="7.5" width="4" height="9" rx="1.5" fill="#111"/>
+        <rect x="1" y="9" width="2" height="6" rx="1" fill="#111"/>
+        <rect x="23" y="9" width="2" height="6" rx="1" fill="#111"/>
+      </g>
+      <text x="32" y="11" font-family="'Arial Black','Arial Bold',Arial,sans-serif" font-weight="900" font-size="12" letter-spacing="-0.3">
+        <tspan fill="#ffffff">MY</tspan><tspan fill="#E24B4A">BOX</tspan>
+      </text>
+      <text x="33" y="22" font-family="Arial,sans-serif" font-weight="400" font-size="7" fill="#444" letter-spacing="2">CROSSFIT</text>
+    </svg>
+    <div style="display:flex;align-items:center;gap:8px">
+      <span class="role-badge badge-atleta">Atleta</span>
+      <button class="logout-btn" onclick="logout()">Sair</button>
+    </div>
+  </div>
+  <div class="week-strip" id="weekStrip"></div>
+  <div class="content">
+    <div class="panel active" id="ap-wod">
+      <div class="sec-sub" id="aWelcome" style="margin-bottom:12px"></div>
+      <div id="aWodContent"></div>
+    </div>
+    <div class="panel" id="ap-timer">
+      <div class="card">
+        <div class="card-title">Tipo de timer</div>
+        <div class="type-row">
+          <button class="type-btn active" onclick="setTType('amrap',this)">AMRAP</button>
+          <button class="type-btn" onclick="setTType('fortime',this)">For Time</button>
+          <button class="type-btn" onclick="setTType('emom',this)">EMOM</button>
+          <button class="type-btn" onclick="setTType('tabata',this)">Tabata</button>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+          <span style="font-size:12px;color:var(--dim)">Duração (min)</span>
+          <input type="number" id="tMin" value="20" class="inp" style="width:70px;margin:0"/>
+        </div>
+        <div class="timer-display" id="tDisplay">20:00</div>
+        <div class="timer-status" id="tStatus">Pronto para começar</div>
+        <div class="t-controls">
+          <button class="go" id="tBtn" onclick="toggleTimer()">Iniciar</button>
+          <button onclick="resetTimer()">Reset</button>
+        </div>
+        <div class="sp-now-playing" id="spNow">
+          <div class="sp-bars-anim"><div class="sp-bar-a"></div><div class="sp-bar-a"></div><div class="sp-bar-a"></div><div class="sp-bar-a"></div></div>
+          <div style="flex:1"><div style="font-size:12px;font-weight:500;color:#ddd" id="spNowTitle">A tocar</div><div style="font-size:10px;color:#1DB954">Spotify</div></div>
+        </div>
+      </div>
+      <div class="sp-bar">
+        <div class="sp-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="#000"><path d="M12 2C6.477 2 2 6.477 2 12s4.477 10 10 10 10-4.477 10-10S17.523 2 12 2zm4.586 14.424a.622.622 0 01-.857.207c-2.348-1.435-5.304-1.76-8.785-.964a.623.623 0 01-.277-1.215c3.809-.87 7.076-.496 9.712 1.115a.622.622 0 01.207.857zm1.223-2.722a.779.779 0 01-1.072.257c-2.687-1.652-6.785-2.131-9.965-1.166a.78.78 0 01-.973-.519.781.781 0 01.519-.972c3.632-1.102 8.147-.568 11.234 1.328a.779.779 0 01.257 1.072zm.105-2.835C14.692 8.95 9.375 8.775 6.297 9.71a.935.935 0 11-.543-1.79c3.532-1.072 9.404-.865 13.115 1.338a.936.936 0 01-.955 1.609z"/></svg></div>
+        <div style="flex:1"><div style="font-size:13px;font-weight:500;color:#ddd">Spotify</div><div style="font-size:11px;color:#1DB954" id="spStatusTxt">Abre automaticamente com o timer</div></div>
+        <div class="sp-toggle" id="spToggle" onclick="toggleSp()"><div class="sp-knob"></div></div>
+      </div>
+    </div>
+    <div class="panel" id="ap-prs">
+      <div class="sec-label">Os teus PRs</div>
+      <div class="pr-grid" id="prGrid"></div>
+      <div class="card">
+        <div class="card-title">Adicionar PR</div>
+        <select id="prMov" class="inp"><option>Back Squat</option><option>Front Squat</option><option>Deadlift</option><option>Clean</option><option>Snatch</option><option>Pull-ups máx</option></select>
+        <div class="inp-row"><input type="number" id="prVal" placeholder="Valor" class="inp"/><select id="prUnit" class="inp" style="width:80px"><option>kg</option><option>reps</option></select></div>
+        <button class="btn-r" onclick="addPR()">Guardar PR</button>
+      </div>
+    </div>
+    <div class="panel" id="ap-parcerias">
+      <div class="sec-label">Parcerias</div>
+      <div class="sec-sub">Marcas selecionadas para a tua performance</div>
+      <div class="featured-partner" onclick="window.open('https://www.myprotein.com','_blank')">
+        <span class="featured-badge">Destaque</span>
+        <div style="width:56px;height:56px;border-radius:14px;background:#1a3a1a;display:flex;align-items:center;justify-content:center;flex-shrink:0"><span style="font-family:'Bebas Neue',sans-serif;font-size:10px;color:#97C459">MYPROTEIN</span></div>
+        <div style="flex:1"><div style="font-size:15px;font-weight:600;color:#e0e0e0;margin-bottom:3px">Myprotein</div><div style="font-size:11px;color:#555;line-height:1.4;margin-bottom:6px">Whey, creatina, BCAA para CrossFitters</div><span style="display:inline-block;font-size:10px;font-weight:700;letter-spacing:1px;padding:3px 10px;border-radius:8px;background:var(--red-dim);color:#F09595;border:0.5px solid var(--red-border)">MYBOX20</span></div>
+      </div>
+      <div class="partners-cat">💊 Nutrição desportiva</div>
+      <div class="partners-grid">
+        <div class="partner-card" onclick="window.open('https://www.optimumnutrition.com','_blank')"><div class="partner-logo" style="background:#1a1a3a"><span style="font-size:11px;font-weight:700;color:#85B7EB">ON</span></div><div class="partner-name">Optimum Nutrition</div><div class="partner-tag">Whey · Proteína</div></div>
+        <div class="partner-card" onclick="window.open('https://www.bulk.com','_blank')"><div class="partner-logo" style="background:#2a1800"><span style="font-family:'Bebas Neue',sans-serif;font-size:14px;color:#FAC775">BULK</span></div><div class="partner-name">Bulk</div><div class="partner-tag">Suplementos</div></div>
+        <div class="partner-card" onclick="window.open('https://www.huel.com','_blank')"><div class="partner-logo" style="background:#1a2800"><span style="font-family:'Bebas Neue',sans-serif;font-size:14px;color:#97C459">HUEL</span></div><div class="partner-name">Huel</div><div class="partner-tag">Refeições completas</div></div>
+        <div class="partner-card" onclick="window.open('https://www.drinkag1.com','_blank')"><div class="partner-logo" style="background:#0d1f10"><span style="font-size:11px;font-weight:700;color:#97C459">AG1</span></div><div class="partner-name">Athletic Greens</div><div class="partner-tag">Micronutrientes</div></div>
+      </div>
+      <div class="partners-cat">🏋️ Equipamento</div>
+      <div class="partners-grid">
+        <div class="partner-card" onclick="window.open('https://www.roguefitness.com','_blank')"><div class="partner-logo" style="background:#2a0a0a"><span style="font-family:'Bebas Neue',sans-serif;font-size:11px;color:#F09595">ROGUE</span></div><div class="partner-name">Rogue Fitness</div><div class="partner-tag">Barbells · Racks</div></div>
+        <div class="partner-card" onclick="window.open('https://www.nobull.com','_blank')"><div class="partner-logo" style="background:#1a1a1a"><span style="font-family:'Bebas Neue',sans-serif;font-size:11px;color:#ddd">NOBULL</span></div><div class="partner-name">NOBULL</div><div class="partner-tag">Calçado · Vestuário</div></div>
+        <div class="partner-card" onclick="window.open('https://www.rx-smartgear.com','_blank')"><div class="partner-logo" style="background:#0d1f35"><span style="font-family:'Bebas Neue',sans-serif;font-size:14px;color:#85B7EB">RX</span></div><div class="partner-name">RX Smart Gear</div><div class="partner-tag">Cordas · Acessórios</div></div>
+        <div class="partner-card" onclick="window.open('https://bear-komplex.com','_blank')"><div class="partner-logo" style="background:#2a1800"><span style="font-family:'Bebas Neue',sans-serif;font-size:10px;color:#FAC775">BEAR KX</span></div><div class="partner-name">Bear KompleX</div><div class="partner-tag">Grips · Coletes</div></div>
+      </div>
+      <div style="font-size:10px;color:#222;text-align:center;padding:4px 0 8px">Os links abrem o site oficial de cada parceiro</div>
+    </div>
+    <div class="panel" id="ap-hist">
+      <div class="sec-label">Histórico</div>
+      <div class="card"><div id="histList"></div></div>
+    </div>
+    <div class="panel" id="ap-perfil">
+      <div class="profile-hero">
+        <div style="display:flex;align-items:center;gap:14px;margin-bottom:16px">
+          <div class="avatar" id="avatarEl" onclick="triggerAvatar()"><span id="avatarInit">JD</span></div>
+          <div style="flex:1">
+            <div style="font-family:'Bebas Neue',sans-serif;font-size:24px;color:var(--text);line-height:1;margin-bottom:2px" id="pNome">João Dias</div>
+            <div style="font-size:12px;color:var(--dim)">🏠 <span style="color:var(--red);font-weight:500" id="pBox">CrossFit Porto</span></div>
+            <div style="margin-top:6px"><span class="level-badge" id="pLevel">Rx</span></div>
+          </div>
+          <button class="edit-btn" onclick="toggleEditProfile()">Editar</button>
+        </div>
+        <div class="streak-bar">
+          <span style="font-size:22px">🔥</span>
+          <div><div class="streak-val">7</div><div class="streak-lbl">dias seguidos</div></div>
+          <div class="streak-dots" id="streakDots"></div>
+        </div>
+        <div class="edit-form" id="editProfileForm">
+          <input type="text" id="epNome" class="inp" placeholder="O teu nome"/>
+          <input type="text" id="epBox" class="inp" placeholder="O teu box"/>
+          <select id="epLevel" class="inp"><option>Rx</option><option>Scaled</option><option>Beginner</option></select>
+          <button class="btn-r" onclick="saveProfile()">Guardar perfil</button>
+        </div>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-val">18</div><div class="stat-lbl">Treinos este mês</div><div class="stat-trend">↑ +3 vs mês anterior</div></div>
+        <div class="stat-card"><div class="stat-val">4.2</div><div class="stat-lbl">Treinos por semana</div><div class="stat-trend">↑ média 30 dias</div></div>
+        <div class="stat-card"><div class="stat-val">38<span style="font-size:16px">min</span></div><div class="stat-lbl">Duração média</div><div class="stat-trend">↓ -4 min</div></div>
+        <div class="stat-card"><div class="stat-val">~3960</div><div class="stat-lbl">Cal queimadas (mês)</div></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Semana atual</div>
+        <div class="week-grid" id="weekGrid"></div>
+        <div style="display:flex;justify-content:space-between;font-size:10px;color:#333"><span>Dom</span><span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Volume mensal</div>
+        <div class="month-bars" id="monthBars"></div>
+        <div style="display:flex;justify-content:space-between;font-size:9px;color:#333"><span>S1</span><span>S2</span><span>S3</span><span>S4</span></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Distribuição de WODs</div>
+        <div class="wod-dist">
+          <div class="dist-item dist-amrap"><div class="dist-pct">40%</div><div class="dist-name">AMRAP</div></div>
+          <div class="dist-item dist-fortime"><div class="dist-pct">35%</div><div class="dist-name">For Time</div></div>
+          <div class="dist-item dist-emom"><div class="dist-pct">15%</div><div class="dist-name">EMOM</div></div>
+          <div class="dist-item dist-strength"><div class="dist-pct">10%</div><div class="dist-name">Strength</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="nav" id="aNav">
+    <button class="nav-btn ac" onclick="showAP('ap-wod',0)"><span class="nav-icon">🏋️</span><span class="nav-label">WOD</span></button>
+    <button class="nav-btn" onclick="showAP('ap-timer',1)"><span class="nav-icon">⏱</span><span class="nav-label">Timer</span></button>
+    <button class="nav-btn" onclick="showAP('ap-prs',2)"><span class="nav-icon">🏆</span><span class="nav-label">PRs</span></button>
+    <button class="nav-btn" onclick="showAP('ap-parcerias',3)"><span class="nav-icon">🤝</span><span class="nav-label">Parcerias</span></button>
+    <button class="nav-btn" onclick="showAP('ap-hist',4)"><span class="nav-icon">📋</span><span class="nav-label">Histórico</span></button>
+    <button class="nav-btn" onclick="showAP('ap-perfil',5)"><span class="nav-icon">👤</span><span class="nav-label">Perfil</span></button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+</div>
+
+<script>
+const MONTHS=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+const DAYS=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+const now=new Date();
+const PLAYLISTS={
+  amrap:{title:'Beast Mode EDM',uri:'37i9dQZF1DX76Wlfdnj7AP',tracks:[{n:'Levels',a:'Avicii',bpm:128},{n:'Animals',a:'Martin Garrix',bpm:128},{n:'SICKO MODE',a:'Travis Scott',bpm:155}]},
+  fortime:{title:'Rap Workout',uri:'37i9dQZF1DX186v583rmzp',tracks:[{n:'HUMBLE.',a:'Kendrick Lamar',bpm:150},{n:'Lose Yourself',a:'Eminem',bpm:171},{n:'Power',a:'Kanye West',bpm:90}]},
+  emom:{title:'Techno EMOM',uri:'37i9dQZF1DX6J5NfMJS675',tracks:[{n:'Strobe',a:'deadmau5',bpm:128},{n:'One More Time',a:'Daft Punk',bpm:123},{n:'Sandstorm',a:'Darude',bpm:136}]},
+  strength:{title:'Iron & Steel',uri:'37i9dQZF1DWXNFSTtym834',tracks:[{n:'Enter Sandman',a:'Metallica',bpm:123},{n:'Back in Black',a:'AC/DC',bpm:186},{n:'War Pigs',a:'Black Sabbath',bpm:68}]},
+  tabata:{title:'Tabata Sprint',uri:'37i9dQZF1DX76Wlfdnj7AP',tracks:[{n:'Bangarang',a:'Skrillex',bpm:110},{n:'Scary Monsters',a:'Skrillex',bpm:140},{n:'Till I Collapse',a:'Eminem',bpm:171}]},
+};
+const WODS=[
+  {name:'REST DAY',type:'rest',tag:'rest',sub:'Recuperação ativa',mins:0,movs:[]},
+  {name:'FRAN',type:'fortime',tag:'fortime',sub:'For Time · Intermédio',mins:10,movs:[{n:21,name:'Thrusters',scales:{rx:'43 kg / 29 kg',scaled:'30 kg / 20 kg',beginner:'15 kg / 10 kg'}},{n:21,name:'Pull-ups',scales:{rx:'Kipping',scaled:'Banded',beginner:'Ring rows'}},{n:15,name:'Thrusters',scales:{rx:'43 kg / 29 kg',scaled:'30 kg / 20 kg',beginner:'15 kg / 10 kg'}},{n:15,name:'Pull-ups',scales:{rx:'Kipping',scaled:'Banded',beginner:'Ring rows'}},{n:9,name:'Thrusters',scales:{rx:'43 kg / 29 kg',scaled:'30 kg / 20 kg',beginner:'15 kg / 10 kg'}},{n:9,name:'Pull-ups',scales:{rx:'Kipping',scaled:'Banded',beginner:'Ring rows'}}]},
+  {name:'STRENGTH',type:'strength',tag:'strength',sub:'Back Squat · 5×5',mins:45,movs:[{n:'5×5',name:'Back Squat',scales:{rx:'75-80% 1RM',scaled:'60-65% 1RM',beginner:'Barra vazia'}},{n:'3×8',name:'Romanian Deadlift',scales:{rx:'60% 1RM',scaled:'50% 1RM',beginner:'Halteres leves'}}]},
+  {name:'CINDY',type:'amrap',tag:'amrap',sub:'AMRAP 20 min',mins:20,movs:[{n:5,name:'Pull-ups',scales:{rx:'Strict ou kipping',scaled:'Banded',beginner:'Ring rows'}},{n:10,name:'Push-ups',scales:{rx:'Peito no chão',scaled:'Joelhos no chão',beginner:'Inclinados'}},{n:15,name:'Air Squats',scales:{rx:'Ancas abaixo joelhos',scaled:'Até paralela',beginner:'Box squat'}}]},
+  {name:'HELEN',type:'fortime',tag:'fortime',sub:'3 Rounds For Time',mins:20,movs:[{n:400,name:'Run',scales:{rx:'400m corrida',scaled:'300m corrida',beginner:'200m marcha'}},{n:21,name:'KB Swings',scales:{rx:'24 kg / 16 kg',scaled:'16 kg / 12 kg',beginner:'8 kg Russian'}},{n:12,name:'Pull-ups',scales:{rx:'Chin over bar',scaled:'Banded',beginner:'Ring rows'}}]},
+  {name:'EMOM 30',type:'emom',tag:'emom',sub:'EMOM 30 min · Avançado',mins:30,movs:[{n:'min 1',name:'Assault Bike',scales:{rx:'10 cal sprint',scaled:'8 cal forte',beginner:'6 cal sustentado'}},{n:'min 2',name:'Wall Balls',scales:{rx:'15r · 9/6 kg',scaled:'12r · 6/4 kg',beginner:'10r · 4/3 kg'}},{n:'min 3',name:'Box Jumps',scales:{rx:'10r · 60/50cm',scaled:'10r · 50/40cm',beginner:'10 step-ups'}}]},
+  {name:'REST DAY',type:'rest',tag:'rest',sub:'Descanso completo',mins:0,movs:[]},
+];
+const TIPS={rx:'Escala competitiva. Pesos e movimentos standard CrossFit.',scaled:'Pesos reduzidos e movimentos adaptados.',beginner:'Foco na técnica. Constrói base antes de aumentar carga.'};
+const LMAP={amrap:'AMRAP',fortime:'FOR TIME',emom:'EMOM',strength:'STRENGTH'};
+const COLMAP={amrap:'#F09595',fortime:'#85B7EB',emom:'#C5B7EB',strength:'#FAC775'};
+const BGMAP={amrap:'#3a1010',fortime:'#0d1f35',emom:'#1a0d35',strength:'#2a1f08'};
+
+let currentRole='coach',selDay=now.getDay(),selScale='rx',spEnabled=true,tType='amrap';
+let accounts=[],boxCode='PORTO';
+let coachWods=[
+  {id:1,name:'CINDY',type:'amrap',mins:20,day:now.getDay(),movs:[{r:5,n:'Pull-ups'},{r:10,n:'Push-ups'},{r:15,n:'Air Squats'}],pub:true},
+  {id:2,name:'FRAN',type:'fortime',mins:10,day:1,movs:[{r:21,n:'Thrusters'},{r:21,n:'Pull-ups'},{r:15,n:'Thrusters'},{r:15,n:'Pull-ups'}],pub:false},
+];
+let nextWodId=3,cWodType='amrap',cMovs=[];
+let customWods={},builderMovs=[],biblioteca=[];
+let atletaHist=[],atletaScale='rx',tRunning=false,tInterval=null,tSecs=1200,tTotal=1200,tUp=false;
+let prs=JSON.parse(localStorage.getItem('mb_prs')||'null')||[{name:'Back Squat',val:120,unit:'kg',date:'15 Abr'},{name:'Deadlift',val:160,unit:'kg',date:'10 Abr'},{name:'Clean',val:95,unit:'kg',date:'2 Abr'},{name:'Pull-ups máx',val:22,unit:'reps',date:'20 Mar'}];
+
+/* ── AUTH ── */
+function switchTab(t){
+  document.getElementById('tab-login').classList.toggle('active',t==='login');
+  document.getElementById('tab-registo').classList.toggle('active',t==='registo');
+  document.getElementById('as-login').classList.toggle('active',t==='login');
+  document.getElementById('as-registo').classList.toggle('active',t==='registo');
+  if(t==='registo')showReg(1);
+}
+function selectRole(r){
+  currentRole=r;
+  document.getElementById('rb-c').className='role-btn'+(r==='coach'?' rc':'');
+  document.getElementById('rb-a').className='role-btn'+(r==='atleta'?' ra':'');
+  document.getElementById('lf-coach').style.display=r==='coach'?'block':'none';
+  document.getElementById('lf-atleta').style.display=r==='atleta'?'block':'none';
+  document.getElementById('loginErr').textContent='';
+}
+function vNome(){const v=document.getElementById('rNome').value.trim();const ok=v.length>=2;document.getElementById('rNome').className='inp-field'+(ok?' ok':v?' err':'');document.getElementById('rNomeH').className='inp-hint'+(v&&!ok?' e':'');document.getElementById('rNomeH').textContent=v&&!ok?'Mínimo 2 caracteres':'';}
+function vEmail(){const v=document.getElementById('rEmail').value.trim();const ok=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);document.getElementById('rEmail').className='inp-field'+(ok?' ok':v?' err':'');document.getElementById('rEmailH').className='inp-hint'+(ok?' o':v?' e':'');document.getElementById('rEmailH').textContent=ok?'Email válido ✓':v?'Email inválido':'';}
+function vPass(){const v=document.getElementById('rPass').value;const ok=v.length>=6;document.getElementById('rPass').className='inp-field'+(ok?' ok':v?' err':'');document.getElementById('rPassH').className='inp-hint'+(ok?' o':v?' e':'');document.getElementById('rPassH').textContent=ok?'Password segura ✓':v?v.length+'/6 mínimo':'';}
+function vPass2(){const v=document.getElementById('rPass').value;const v2=document.getElementById('rPass2').value;const ok=v===v2&&v2.length>0;document.getElementById('rPass2').className='inp-field'+(ok?' ok':v2?' err':'');document.getElementById('rPass2H').className='inp-hint'+(ok?' o':v2?' e':'');document.getElementById('rPass2H').textContent=ok?'Passwords coincidem ✓':v2?'Não coincidem':'';}
+function showReg(s){['reg1','reg2','reg3'].forEach((id,i)=>document.getElementById(id).style.display=i+1===s?'block':'none');}
+function goReg2(){const n=document.getElementById('rNome').value.trim();const e=document.getElementById('rEmail').value.trim();const p=document.getElementById('rPass').value;const p2=document.getElementById('rPass2').value;if(n.length<2){document.getElementById('regE1').textContent='Insere o nome completo';return;}if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)){document.getElementById('regE1').textContent='Email inválido';return;}if(p.length<6){document.getElementById('regE1').textContent='Password com mínimo 6 caracteres';return;}if(p!==p2){document.getElementById('regE1').textContent='Passwords não coincidem';return;}if(accounts.find(a=>a.email===e)){document.getElementById('regE1').textContent='Este email já tem conta';return;}document.getElementById('regE1').textContent='';const gen=n.split(' ')[0].toUpperCase().replace(/[^A-Z]/g,'').substring(0,5).padEnd(4,'X');document.getElementById('rCode').value=gen;showReg(2);}
+function goReg3(){const box=document.getElementById('rBox').value.trim();const cidade=document.getElementById('rCidade').value.trim();const code=document.getElementById('rCode').value.trim().toUpperCase();if(!box){document.getElementById('regE2').textContent='Insere o nome do box';return;}if(!cidade){document.getElementById('regE2').textContent='Insere a cidade';return;}if(code.length<3){document.getElementById('regE2').textContent='Código com mínimo 3 letras';return;}document.getElementById('regE2').textContent='';document.getElementById('sNome').textContent=document.getElementById('rNome').value.trim();document.getElementById('sEmail').textContent=document.getElementById('rEmail').value.trim();document.getElementById('sBox').textContent=box+' · '+cidade;document.getElementById('sCode').textContent=code;document.getElementById('sCodeBig').textContent=code;showReg(3);}
+function criarConta(){if(!document.getElementById('cbTermos').checked){document.getElementById('regE3').textContent='Aceita os termos para continuar';return;}const nome=document.getElementById('rNome').value.trim();const email=document.getElementById('rEmail').value.trim();const pass=document.getElementById('rPass').value;const boxNome=document.getElementById('rBox').value.trim();const code=document.getElementById('rCode').value.trim().toUpperCase();accounts.push({nome,email,pass,boxNome,code});boxCode=code;enterCoach(nome,boxNome,code);showToast('Conta criada! Bem-vindo, '+nome.split(' ')[0]+'! 🚀');}
+function loginCoach(){const email=document.getElementById('lEmail').value.trim();const pass=document.getElementById('lPass').value;const acc=accounts.find(a=>a.email===email&&a.pass===pass);if(!acc&&!(email==='coach@box.com'&&pass==='1234')){document.getElementById('loginErr').textContent='Email ou password incorretos';return;}const nome=acc?acc.nome:'Coach Demo';const box=acc?acc.boxNome:'CrossFit Porto';const code=acc?acc.code:'PORTO';boxCode=code;enterCoach(nome,box,code);}
+function enterCoach(nome,box,code){document.getElementById('cWelcome').textContent='Olá, '+nome.split(' ')[0]+'! 👋';document.getElementById('cBoxInfo').textContent=box+' · '+code;document.getElementById('cCode').textContent=code;renderCoachWods();showView('view-coach');}
+function loginAtleta(){const code=document.getElementById('lCode').value.trim().toUpperCase();const nome=document.getElementById('lNome').value.trim();const valid=code===boxCode||code==='PORTO'||accounts.find(a=>a.code===code);if(!valid){document.getElementById('loginErr').textContent='Código do box inválido';return;}if(!nome){document.getElementById('loginErr').textContent='Insere o teu nome';return;}document.getElementById('aWelcome').textContent='Olá, '+nome+'! 💪';buildStrip();renderAWod();renderHist();renderPRs();renderProfile();showView('view-atleta');}
+function logout(){showView('view-auth');document.getElementById('lEmail').value='';document.getElementById('lPass').value='';document.getElementById('lCode').value='';document.getElementById('lNome').value='';}
+function showView(id){document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));document.getElementById(id).classList.add('active');}
+
+/* ── COACH ── */
+function renderCoachWods(){document.getElementById('cNWods').textContent=coachWods.length;document.getElementById('coachWodList').innerHTML=coachWods.map(w=>`<div class="wod-item"><div class="wod-dot" style="background:${COLMAP[w.type]}"></div><div style="flex:1"><div class="wod-item-name">${w.name}</div><div class="wod-item-meta">${DAYS[w.day]} · ${w.mins}min · ${w.movs.length}mov</div></div><button class="pub-btn${w.pub?' on':''}" onclick="togglePub(${w.id})">${w.pub?'✓ Pub':'Pub'}</button><button style="margin-left:4px;font-size:10px;padding:5px 8px;border-radius:8px;border:0.5px solid rgba(255,255,255,.07);background:transparent;color:#444;cursor:pointer" onclick="delWod(${w.id})">✕</button></div>`).join('')||'<div style="font-size:12px;color:#333;text-align:center;padding:16px">Sem WODs criados ainda</div>';}
+function togglePub(id){const w=coachWods.find(x=>x.id===id);if(!w)return;w.pub=!w.pub;renderCoachWods();renderAWod();showToast(w.pub?w.name+' publicado! 📢':w.name+' despublicado');}
+function delWod(id){coachWods=coachWods.filter(w=>w.id!==id);renderCoachWods();renderAWod();}
+function cSelType(t){cWodType=t;['a','f','e','s'].forEach((x,i)=>{const ts=['amrap','fortime','emom','strength'];document.getElementById('ctp-'+x).className='type-pill'+(ts[i]===t?' tp-'+x:'');});}
+function cAddMov(){const n=document.getElementById('cMNome').value.trim();const r=document.getElementById('cMReps').value||'—';if(!n)return;cMovs.push({r,n});renderCBuilder();document.getElementById('cMNome').value='';document.getElementById('cMReps').value='';}
+function renderCBuilder(){const el=document.getElementById('cMovBuilder');if(!cMovs.length){el.innerHTML='<div style="font-size:11px;color:#333;text-align:center;padding:8px">Adiciona movimentos</div>';return;}el.innerHTML=cMovs.map((m,i)=>`<div class="mov-row-b"><input class="mov-reps-inp" type="text" value="${m.r}" onchange="cMovs[${i}].r=this.value"/><input class="mov-name-b" type="text" value="${m.n}" onchange="cMovs[${i}].n=this.value"/><button class="mov-del-b" onclick="cMovs.splice(${i},1);renderCBuilder()">✕</button></div>`).join('');}
+renderCBuilder();
+function cPublicar(){const nome=document.getElementById('cWNome').value.trim()||'Novo WOD';const mins=parseInt(document.getElementById('cWMins').value)||20;const day=parseInt(document.getElementById('cWDay').value);if(!cMovs.length){showToast('Adiciona pelo menos 1 movimento!');return;}coachWods.unshift({id:nextWodId++,name:nome,type:cWodType,mins,day,movs:[...cMovs],pub:true});renderCoachWods();renderAWod();cMovs=[];renderCBuilder();document.getElementById('cWNome').value='';showToast(nome+' publicado! 📢');showCP('cp-wods',1);}
+function showCP(id,i){document.querySelectorAll('#view-coach .panel').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('#cNav .nav-btn').forEach((b,j)=>{b.classList.remove('ac');if(j===i)b.classList.add('ac');});}
+
+/* ── ATLETA ── */
+function buildStrip(){const el=document.getElementById('weekStrip');el.innerHTML='';for(let i=0;i<7;i++){const d=new Date(now);d.setDate(now.getDate()-now.getDay()+i);const isCustom=!!customWods[i];const p=document.createElement('div');p.className='day-pill'+(i===selDay?' active':'')+(isCustom?' custom-day':'');p.innerHTML=(isCustom?'<div class="custom-dot"></div>':'')+'<div class="dl">'+DAYS[i]+'</div><div class="dd">'+d.getDate()+'</div>';const day=i;p.onclick=()=>{selDay=day;buildStrip();renderAWod();};el.appendChild(p);}}
+function renderAWod(){
+  const pubWod=coachWods.find(w=>w.pub&&w.day===selDay)||coachWods.find(w=>w.pub);
+  const w=customWods[selDay]||WODS[selDay];
+  const el=document.getElementById('aWodContent');
+  const isCustom=!!customWods[selDay];
+  const hasPub=!!pubWod&&!isCustom;
+  if(hasPub){
+    const pw=pubWod;
+    el.innerHTML=`<div style="background:rgba(28,28,28,.95);border-radius:16px;border:0.5px solid rgba(55,138,221,.2);border-top:2px solid #378ADD;padding:16px;margin-bottom:10px">
+      <div style="font-size:9px;font-weight:600;color:#378ADD;margin-bottom:8px">📢 WOD do Coach</div>
+      <span class="wod-tag" style="background:${BGMAP[pw.type]};color:${COLMAP[pw.type]}">${LMAP[pw.type]}</span>
+      <div class="wod-name">${pw.name}</div>
+      <div class="wod-sub">${LMAP[pw.type]} · ${pw.mins} min</div>
+      <div class="chips"><div class="chip"><div class="chip-val">${pw.mins}</div><div class="chip-lbl">Min</div></div><div class="chip"><div class="chip-val">${pw.movs.length}</div><div class="chip-lbl">Mov.</div></div><div class="chip"><div class="chip-val">~220</div><div class="chip-lbl">Cal/h</div></div></div>
+    </div>
+    <div class="card"><div class="card-title">Escala</div>
+      <div class="scale-sel"><button class="scale-btn srx${atletaScale==='rx'?' active':''}" onclick="setAScale('rx')">Rx</button><button class="scale-btn ssc${atletaScale==='scaled'?' active':''}" onclick="setAScale('scaled')">Scaled</button><button class="scale-btn sbg${atletaScale==='beginner'?' active':''}" onclick="setAScale('beginner')">Beginner</button></div>
+      <div class="card-title">Movimentos</div>
+      ${pw.movs.map(m=>`<div class="mov"><div class="mov-n" style="color:#378ADD">${m.r}</div><div><div class="mov-name">${m.n}</div></div></div>`).join('')}
+    </div>
+    <div class="card"><div class="card-title">Registar resultado</div>
+      <input type="text" id="aRes" class="inp" placeholder="${pw.type==='fortime'?'Tempo (ex: 4:23)':'Rounds + reps'}"/>
+      <div class="card-title" style="margin-bottom:6px">RPE</div>
+      <div class="rpe-row">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<button class="rpe-b" onclick="setARpe(this)">${n}</button>`).join('')}</div>
+      <button class="btn-b" id="btnSaveRes">Enviar resultado ao Coach</button>
+    </div>`;
+    return;
+  }
+  if(w.type==='rest'&&!isCustom){el.innerHTML=`<div style="text-align:center;padding:40px 20px"><div style="font-size:52px;margin-bottom:12px">😴</div><div style="font-family:'Bebas Neue',sans-serif;font-size:36px;color:var(--text);margin-bottom:8px">REST DAY</div><div style="font-size:14px;color:var(--dim)">Recupera e volta mais forte!</div></div>`;return;}
+  const typeLabel=isCustom?LMAP[w.type]||w.type.toUpperCase():LMAP[w.type];
+  const scaleColor={rx:'#E24B4A',scaled:'#185FA5',beginner:'#3B6D11'}[selScale];
+  const detColor={rx:'#F09595',scaled:'#85B7EB',beginner:'#97C459'}[selScale];
+  el.innerHTML=`<div class="wod-card"><span class="wod-tag tag-${isCustom?'custom':w.tag}">${isCustom?'✦ Personalizado':typeLabel}</span><div class="wod-name">${w.name}</div><div class="wod-sub">${isCustom?typeLabel+' · '+w.mins+' min':w.sub}</div><div class="chips"><div class="chip"><div class="chip-val">${w.mins}</div><div class="chip-lbl">Min</div></div><div class="chip"><div class="chip-val">${w.movs.length}</div><div class="chip-lbl">Mov.</div></div><div class="chip"><div class="chip-val">~220</div><div class="chip-lbl">Cal/h</div></div></div></div>
+  <div class="card"><div class="card-title">Escala</div><div class="scale-sel"><button class="scale-btn srx${selScale==='rx'?' active':''}" onclick="setScale('rx')">Rx</button><button class="scale-btn ssc${selScale==='scaled'?' active':''}" onclick="setScale('scaled')">Scaled</button><button class="scale-btn sbg${selScale==='beginner'?' active':''}" onclick="setScale('beginner')">Beginner</button></div><div class="tip-box tip-${selScale}">${TIPS[selScale]}</div></div>
+  <div class="card"><div class="card-title">Movimentos</div>${(isCustom?w.movs.map(m=>`<div class="mov"><div class="mov-n" style="color:${scaleColor}">${m.reps||m.r||'—'}</div><div><div class="mov-name">${m.name||m.n}</div></div></div>`):w.movs.map(m=>`<div class="mov"><div class="mov-n" style="color:${scaleColor}">${m.n}</div><div><div class="mov-name">${m.name}</div><div class="mov-det" style="color:${detColor}">${m.scales[selScale]}</div></div></div>`)).join('')}</div>
+  <div class="card"><div class="card-title">Registar resultado</div><input type="text" id="aRes" class="inp" placeholder="${!isCustom&&w.type==='fortime'?'Tempo (ex: 4:23)':'Rounds + reps'}"/><div class="card-title" style="margin-bottom:6px">RPE</div><div class="rpe-row">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<button class="rpe-b" onclick="setARpe(this)">${n}</button>`).join('')}</div><button class="btn-r" id="btnSaveRes">Guardar resultado</button></div>`;
+}
+function setScale(s){selScale=s;renderAWod();}
+function attachSaveBtn(wod,type){
+  var btn=document.getElementById('btnSaveRes');
+  if(btn){btn.onclick=function(){saveARes(wod,type);};}
+}
+function setAScale(s){atletaScale=s;renderAWod();}
+function setARpe(el){document.querySelectorAll('.rpe-b').forEach(b=>b.classList.remove('active'));el.classList.add('active');}
+function saveARes(wod,type){const inp=document.getElementById('aRes');if(!inp||!inp.value.trim())return;atletaHist.unshift({day:now.getDate(),mon:MONTHS[now.getMonth()],wod,res:inp.value,type:(LMAP[type]||type.toUpperCase()),scale:{rx:'Rx',scaled:'Scaled',beginner:'Beginner'}[atletaScale]||'Rx'});saveHist();renderHist();showToast('Resultado guardado! 💪');showAP('ap-hist',4);}
+function renderHist(){const el=document.getElementById('histList');const h=atletaHist.length?atletaHist:JSON.parse(localStorage.getItem('mb_hist')||'[]');el.innerHTML=h.length?h.map(h=>`<div class="hist-item"><div class="hd-col"><div class="hd-day">${h.day}</div><div class="hd-mon">${h.mon}</div></div><div><div class="hw">${h.wod}</div><div class="hr">${h.res}</div><span class="ht">${h.type}</span></div></div>`).join(''):'<div style="font-size:12px;color:#333;text-align:center;padding:16px">Sem resultados ainda</div>';}
+function saveHist(){localStorage.setItem('mb_hist',JSON.stringify(atletaHist));}
+renderHist();
+function renderPRs(){document.getElementById('prGrid').innerHTML=prs.map(p=>`<div class="pr-card"><div class="pr-nm">${p.name}</div><div><span class="pr-v">${p.val}</span> <span class="pr-u">${p.unit}</span><span class="pr-b">PR</span></div><div class="pr-d">${p.date}</div></div>`).join('');}
+renderPRs();
+function addPR(){const name=document.getElementById('prMov').value;const val=parseFloat(document.getElementById('prVal').value);const unit=document.getElementById('prUnit').value;if(!val||isNaN(val))return;const d=now.getDate()+' '+MONTHS[now.getMonth()];const idx=prs.findIndex(p=>p.name===name);if(idx>=0)prs[idx]={name,val,unit,date:d};else prs.unshift({name,val,unit,date:d});localStorage.setItem('mb_prs',JSON.stringify(prs));renderPRs();document.getElementById('prVal').value='';}
+
+/* ── PERFIL ── */
+function renderProfile(){document.getElementById('streakDots').innerHTML=Array.from({length:7},(_,i)=>`<div class="dot${i<7?' done':''}"></div>`).join('');document.getElementById('weekGrid').innerHTML=Array.from({length:7},(_,i)=>`<div class="week-cell${[0,1,2,4,5,6].includes(i)&&i<=now.getDay()?' trained':''}"><div class="wc-dot" style="display:${[0,1,2,4,5,6].includes(i)&&i<=now.getDay()?'block':'none'}"></div></div>`).join('');document.getElementById('monthBars').innerHTML=[3,5,4,5].map(w=>`<div class="bar-col"><div class="bar" style="height:${Math.round(w/5*54)}px"></div><div class="bar-lbl">${w}</div></div>`).join('');}
+function toggleEditProfile(){const f=document.getElementById('editProfileForm');f.classList.toggle('open');if(f.classList.contains('open')){document.getElementById('epNome').value=document.getElementById('pNome').textContent;document.getElementById('epBox').value=document.getElementById('pBox').textContent;}}
+function saveProfile(){const n=document.getElementById('epNome').value.trim()||'Atleta';const b=document.getElementById('epBox').value.trim()||'CrossFit Box';const l=document.getElementById('epLevel').value;document.getElementById('pNome').textContent=n;document.getElementById('pBox').textContent=b;document.getElementById('pLevel').textContent=l;document.getElementById('avatarInit').textContent=n.split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase();document.getElementById('editProfileForm').classList.remove('open');}
+function triggerAvatar(){const inp=document.createElement('input');inp.type='file';inp.accept='image/*';inp.onchange=e=>{const file=e.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=ev=>{document.getElementById('avatarEl').innerHTML=`<img src="${ev.target.result}"/>`;};reader.readAsDataURL(file);};inp.click();}
+
+/* ── TIMER ── */
+function setTType(t,btn){tType=t;tUp=t==='fortime';document.querySelectorAll('.type-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');resetTimer();}
+function pad(n){return String(n).padStart(2,'0')}
+function updDisp(s){document.getElementById('tDisplay').textContent=pad(Math.floor(s/60))+':'+pad(s%60);}
+document.getElementById('tMin').addEventListener('change',()=>{const m=parseInt(document.getElementById('tMin').value)||20;tTotal=m*60;tSecs=tUp?0:tTotal;updDisp(tSecs);});
+function toggleTimer(){
+  if(!tRunning){
+    tRunning=true;document.getElementById('tBtn').textContent='Pausar';
+    document.getElementById('tDisplay').classList.add('running');document.getElementById('tStatus').textContent='A correr...';
+    if(spEnabled){const pl=PLAYLISTS[tType]||PLAYLISTS.amrap;document.getElementById('spNow').classList.add('vis');document.getElementById('spNowTitle').textContent=pl.title;window.open('https://open.spotify.com/playlist/'+pl.uri,'_blank');}
+    tInterval=setInterval(()=>{tUp?tSecs++:tSecs--;updDisp(tSecs);if((tUp&&tSecs>=tTotal)||(!tUp&&tSecs<=0))finishTimer();},1000);
+  } else {
+    tRunning=false;clearInterval(tInterval);document.getElementById('tBtn').textContent='Continuar';
+    document.getElementById('tDisplay').classList.remove('running');document.getElementById('tStatus').textContent='Pausado';document.getElementById('spNow').classList.remove('vis');
+  }
+}
+function finishTimer(){clearInterval(tInterval);tRunning=false;document.getElementById('tDisplay').className='timer-display done';document.getElementById('tStatus').textContent='Tempo! 🎉';document.getElementById('tBtn').textContent='Iniciar';document.getElementById('spNow').classList.remove('vis');}
+function resetTimer(){clearInterval(tInterval);tRunning=false;const m=parseInt(document.getElementById('tMin').value)||20;tTotal=m*60;tSecs=tUp?0:tTotal;updDisp(tSecs);document.getElementById('tDisplay').className='timer-display';document.getElementById('tStatus').textContent='Pronto para começar';document.getElementById('tBtn').textContent='Iniciar';document.getElementById('spNow').classList.remove('vis');}
+function toggleSp(){spEnabled=!spEnabled;document.getElementById('spToggle').classList.toggle('off',!spEnabled);document.getElementById('spStatusTxt').textContent=spEnabled?'Abre automaticamente com o timer':'Desativado';}
+
+/* ── NAV ── */
+function showAP(id,i){document.querySelectorAll('#view-atleta .panel').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('#aNav .nav-btn').forEach((b,j)=>{b.classList.remove('ac','aa');if(j===i)b.classList.add('ac');});}
+
+/* ── TOAST ── */
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500);}
+
+/* ── SERVICE WORKER ── */
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{});}
+</script>
+</body>
+</html>
